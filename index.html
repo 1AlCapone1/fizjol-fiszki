@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fizjo English – fiszki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused study tool, nothing to distract
+   IDEA: an index card on a clinic desk – one term at a time
+   PICTURE: the big card / the answer field itself
+   COLOUR+TYPE: white, deep teal ink, coral accent; Lexend (readable for learning)
+   LAYOUT: controls on top, one large card centred, actions below */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f7,#0e1a1c);--card:light-dark(#ffffff,#16292c);--ink:light-dark(#0f2a2e,#e6f1f1);--mute:light-dark(#5b7276,#93abae);--line:light-dark(#d5e2e3,#284347);--teal:light-dark(#0f6e6e,#4cc3bd);--coral:light-dark(#e0563b,#ff8a6e);--ok:light-dark(#1a7f4b,#5fd49a);--bad:light-dark(#c0392b,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chip,.tab,.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.chip{border-radius:999px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px;margin:14px 0}
+.tab{border:0;font-weight:500}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:500}
+.btn.ghost{background:transparent}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:8px 2px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--coral);width:0;transition:width .25s}
+</style>
+<div class="wrap">
+<h1>Angielski w fizjoterapii</h1>
+<p class="sub">Słówka z Twoich notatek: Unit 1–5 + choroby szkieletu. Fiszki i pisanie, bez logowania.</p>
+
+<div class="row" id="decks" aria-label="Działy"></div>
+<div class="row">
+  <button class="chip" id="dir" aria-pressed="false">Pytanie: po polsku → odpowiadasz po angielsku</button>
+  <button class="chip" id="shuf" aria-pressed="true">Losowa kolejność</button>
+</div>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="tFlash" aria-selected="true">Fiszki</button>
+  <button class="tab" role="tab" id="tWrite" aria-selected="false">Pisanie</button>
+</div>
+<div class="meta"><span id="count"></span><span id="score"></span></div>
+<div class="bar"><i id="prog"></i></div>
+
+<style>
+.stage{perspective:1400px}
+.card{position:relative;height:clamp(240px,42vh,340px);cursor:pointer;transform-style:preserve-3d;transition:transform .45s;border-radius:22px}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1.5px solid var(--line);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.face.back{transform:rotateY(180deg);border-color:var(--teal)}
+.face .lab{position:absolute;top:14px;left:18px;font-size:13px;color:var(--mute)}
+.face .tag{position:absolute;bottom:14px;right:18px;font-size:13px;color:var(--mute)}
+.term{font-size:clamp(22px,4.6vw,34px);font-weight:500;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.hint{position:absolute;bottom:14px;left:18px;font-size:13px;color:var(--mute)}
+.acts{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;margin-top:14px}
+.acts .no{border-color:var(--bad);color:var(--bad)}.acts .yes{border-color:var(--ok);color:var(--ok)}
+.done{text-align:center;padding:36px 20px;background:var(--card);border:1.5px solid var(--line);border-radius:22px}
+.done b{font-size:44px;display:block;color:var(--teal)}
+.done .row{justify-content:center;margin-top:16px}
+.wq{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:26px 22px;min-height:180px;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative}
+form{display:flex;gap:8px;margin-top:14px}
+form input{flex:1;min-height:52px;font-size:18px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.fb{margin-top:12px;padding:14px 16px;border-radius:14px;display:none}
+.fb.show{display:block}
+.fb.good{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1.5px solid var(--ok)}
+.fb.wrong{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1.5px solid var(--bad)}
+.fb .ans{font-weight:700;font-size:18px}
+.fb .row{margin:10px 0 0}
+.keys{color:var(--mute);font-size:13px;margin-top:14px;text-align:center}
+@media(max-width:600px){.acts{grid-template-columns:1fr 1fr}.acts .nav{display:none}}
+</style>
+<div id="app"></div>
+<p class="keys">Skróty: spacja – odwróć, ← → – poprzednia/następna, 1 – nie umiem, 2 – umiem, Enter – sprawdź / dalej</p>
+</div>
+
+<script>
+{
+const RAW={
+"Unit 1 · Fizjoterapia":`treatment|leczenie
+restore|przywrócić
+maintain|utrzymywać (w dobrym stanie)
+disease|choroba
+injury|uraz, kontuzja, obrażenie
+ageing|starzenie się
+cardiopulmonary|sercowo-płucny
+cardiovascular|sercowo-naczyniowy
+pulmonary|płucny
+manual|ręczny, manualny
+cryotherapy|krioterapia
+the elderly|osoby w podeszłym wieku
+mobility|zdolność poruszania się
+nursing home|dom opieki
+clinic|przychodnia
+gym|sala gimnastyczna; siłownia
+sports facilities|obiekty sportowe
+BSc (Bachelor of Science)|licencjat
+master's programme|studia magisterskie
+tear|pęknięcie, zerwanie; zerwać
+ligament|więzadło
+joint|staw
+strain|uszkodzenie powysiłkowe, nadwerężenie
+cartilage|chrząstka
+tendon|ścięgno
+cardiac|kardiologiczny
+heart attack|zawał serca
+surgery|chirurgia, zabieg chirurgiczny
+cystic fibrosis|mukowiscydoza
+COPD (chronic obstructive pulmonary disease)|POChP (przewlekła obturacyjna choroba płuc)
+condition|stan, stan chorobowy
+affect|dotykać (o chorobie)
+arthritis|zapalenie stawów, artretyzm
+hip replacement|proteza stawu biodrowego
+brain|mózg
+spinal cord|rdzeń kręgowy
+stroke|udar
+fracture|złamanie
+sprain|wykręcić sobie staw; wykręcenie stawu
+cerebral palsy|porażenie mózgowe
+spina bifida|rozszczep kręgosłupa
+torticollis|kręcz szyi
+unconscious|nieprzytomny
+balance|równowaga
+traction|wyciąg
+records|dokumentacja
+barely|ledwo, prawie wcale
+session|sesja, zabieg (spotkanie w konkretnym celu)
+improve|poprawić (się)
+recover|wyzdrowieć, odzyskać sprawność
+confidence|wiara w siebie, pewność siebie
+stiff|sztywny
+range of motion (ROM)|zakres ruchu
+strengthen|wzmacniać`,
+"Unit 1 · Części ciała":`abdomen|brzuch
+ankle|kostka (staw skokowy)
+buttock|pośladek
+chest|klatka piersiowa
+elbow|łokieć
+head|głowa
+foot|stopa
+forearm|przedramię
+hand|dłoń, ręka
+heel|pięta
+hip|biodro
+back|plecy
+knee|kolano
+lower leg|podudzie
+lower limb|kończyna dolna
+neck|szyja
+shoulder|bark
+thigh|udo
+trunk|tułów
+upper arm|ramię
+upper limb|kończyna górna
+wrist|nadgarstek`,
+"Unit 2 · Kości":`cranium / skull|czaszka
+sacrum|kość krzyżowa
+ulna|kość łokciowa
+tibia / shinbone|kość piszczelowa
+radius|kość promieniowa
+humerus / upper arm bone|kość ramienna
+fibula / calf bone|kość strzałkowa
+femur / thigh bone|kość udowa
+metatarsals / foot bones|kości śródstopia
+tarsals / ankle bones|kości stępu
+spine / backbone|kręgosłup
+scapula / shoulder blade|łopatka
+sternum / breastbone|mostek
+clavicle / collarbone|obojczyk
+phalanges / finger bones / toe bones|paliczki
+patella / kneecap|rzepka
+ribs|żebra
+mandible / jaw bone|żuchwa
+carpals / wrist bones|kości nadgarstka
+metacarpals / palm bones|kości śródręcza
+coccyx / tail bone|kość guziczna (ogonowa)
+calcaneus / heel bone|kość piętowa
+axial skeleton|kośćiec osiowy (głowy i tułowia)
+appendicular skeleton|kośćiec kończyn
+thoracic cage / rib cage|klatka piersiowa (kostna)
+extremities / limbs|kończyny
+shoulder girdle|obręcz kończyny górnej
+pelvic girdle|obręcz kończyny dolnej
+flexible|giętki, elastyczny
+tough|twardy, wytrzymały
+framework|szkielet, rusztowanie
+heart|serce
+lungs|płuca
+viscera|narządy wewnętrzne, trzewia
+bone marrow|szpik kostny
+bloodstream|krwiobieg`,
+"Unit 2 · Położenie i budowa kości":`superior|górny (wyżej, bliżej głowy)
+inferior|dolny (niżej, bliżej stóp)
+anterior|przedni (z przodu)
+posterior|tylny (z tyłu)
+proximal|bliższy (bliżej przyczepu)
+distal|dalszy (dalej od przyczepu)
+medial|przyśrodkowy (bliżej linii środkowej ciała)
+lateral|boczny (bliżej boku)
+superficial|powierzchowny (blisko powierzchni)
+deep|głęboki (w głębi ciała)
+diaphysis / shaft|trzon kości długiej
+epiphysis|nasada (poszerzony koniec kości)
+metaphysis|przynasada (rosnąca część kości)
+medullary cavity|jama szpikowa
+endosteum|śródkostna (błona wyściełająca jamę szpikową)
+periosteum|okostna
+bone matrix|substancja międzykomórkowa kości, macierz kości
+compact bone|kość zbita
+osteoblast|komórka kościotwórcza
+osteoclast|komórka kościogubna, osteoklast
+osteocyte|komórka kostna, osteocyt
+cancellous bone / spongy bone|kość gąbczasta`,
+"Unit 2 · Osteoporoza":`osteoporosis / brittle bone disease|osteoporoza, choroba kruchych kości
+bone density|gęstość kości
+crumble|kruszyć się
+dowager's hump|garb wdowi (kifoza grzbietowa)
+replace|zastępować, wymieniać
+brittle|kruchy
+porous|porowaty
+weight-bearing|obciążenie (ćwiczenia z obciążeniem)
+impact|uderzenie, siła uderzenia
+vigorous|energiczny
+uphill|pod górę
+downhill|w dół
+weight training|ćwiczenia siłowe
+callisthenics|gimnastyka
+fragile|delikatny, łamliwy
+immobilization|unieruchomienie`,
+"Unit 3 · Stawy":`junction|połączenie
+range of motion (ROM)|zakres ruchu stawów
+extend|prostować
+flex|zginać
+suture|szew (anatomiczny lub chirurgiczny)
+sacro-coccygeal joint|połączenie krzyżowo-guziczne
+synarthrosis|staw nieruchomy
+amphiarthrosis|połączenie chrząstkowe (staw półruchomy)
+cartilaginous joint|połączenie chrząstkowe
+diarthrosis|staw z błoną maziową (w pełni ruchomy)
+synovial joint|staw maziowy, staw z błoną maziową
+ball-and-socket joint|staw panewkowy (kulisty)
+hinge joint|staw zawiasowy
+ellipsoidal joint|staw eliptyczny
+saddle joint|staw siodełkowy
+gliding joint / plane joint|staw płaski
+pivot joint|staw obrotowy
+compound joint|staw złożony
+pubic symphysis|spojenie łonowe
+hyaline|szklisty
+wear|zużycie
+friction|tarcie
+cruciate ligament|więzadło krzyżowe
+pad|poduszeczka
+cushion|poduszka, amortyzator; amortyzować
+shock-absorber|amortyzator
+lubricate|smarować
+lining|wyściółka
+bursa|kaletka
+joint capsule|torebka stawowa
+meniscus|łąkotka
+synovium / synovial membrane|błona maziowa
+synovial fluid|maź stawowa`,
+"Unit 3 · Choroba zwyrodnieniowa":`osteoarthritis|choroba zwyrodnieniowa stawów
+degeneration|zwyrodnienie
+wear and tear|zużycie (w wyniku eksploatacji)
+familial susceptibility|występująca w rodzinach podatność na chorobę
+obesity|otyłość
+rough|szorstki, chropowaty
+bony spurs / osteophytes|wyrośle („ostrogi”) kostne
+rub|trzeć
+swell|puchnąć, nabrzmiewać
+wasted|wyniszczony, zanikający
+crepitus|trzeszczenie
+creaky|skrzypiący
+knuckle|kostka dłoni
+give way|uginać się, chwiać się
+lock|blokować się, usztywniać
+bow-legged|szpotawy (o nogach)
+stiffness|sztywność
+effusion|wysięk
+instability|niestabilność
+deformity|deformacja
+prone to|podatny na
+resistant to|odporny na`,
+"Unit 3 · Ruchy (ROM)":`abduction|odwodzenie
+adduction|przywodzenie
+circumduction|ruch okrężny
+dorsiflexion|zgięcie grzbietowe
+plantar flexion|zgięcie podeszwowe
+elevation|uniesienie
+depression|opuszczenie
+flexion|zgięcie
+extension|wyprost
+inversion|odwrócenie (stopy)
+eversion|nawrócenie, wywinięcie (stopy)
+opposition|opozycja
+reposition|przywrócenie poprzedniego położenia
+pronation|nawracanie
+supination|odwracanie, supinacja
+rotation|obrót, obracanie
+stretch|rozciągać
+come off the drugs|odstawić leki
+swing|machać
+hunch|garbić się
+tighten|napinać
+point|kierować, wskazywać
+supple|giętki
+twinge|nagły ból`,
+"Unit 4 · Mięśnie":`voluntary|zależny od woli
+involuntary|niezależny od woli
+bundle|pęczek, wiązka
+sheath|pochewka, osłonka
+origin|przyczep początkowy
+insertion|przyczep końcowy
+prime mover / agonist|mięsień agonistyczny
+antagonist|mięsień antagonistyczny
+extensor|(mięsień) prostownik
+flexor|(mięsień) zginacz
+adductor|(mięsień) przywodziciel
+abductor|(mięsień) odwodziciel
+sphincter|zwieracz
+supinator|(mięsień) odwracający
+pronator|(mięsień) nawrotny
+rotator|(mięsień) obrotowy
+isotonic contraction|skurcz izotoniczny
+isometric contraction|skurcz izometryczny
+abs|mięśnie brzucha (rectus abdominis)
+butt muscles|mięśnie pośladkowe
+quads|mięsień czworogłowy uda
+hamstring|mięśnie kulszowo-goleniowe (tył uda)
+cramp|kurcz, skurcz
+spasm|kurcz, skurcz
+fatigue|zmęczenie, znużenie
+rigidity|sztywność
+rigid|sztywny
+muscle tone / tonus|napięcie mięśniowe
+wasting|wyniszczenie, zanik
+flaccidity|zwiotczenie
+flaccid|wiotki, zwiotczały
+spasticity|spastyczność
+spastic|spastyczny
+tremor|drżenie
+myalgia|ból mięśni
+fair|zadowalający
+flicker|„cień”, „iskierka” (skurczu)
+trace|ślad, śladowy
+gravity|ciężkość, grawitacja
+resistance|opór`,
+"Unit 4 · Masaż i ćwiczenia":`fibromyalgia|fibromialgia
+varicose veins|żylaki
+infectious|zakaźny
+lymphoedema|obrzęk limfatyczny
+soreness|bolesność
+tightness|napięcie, naprężenie
+pregnancy|ciąża
+effleurage|głaskanie w masażu
+petrissage|ugniatanie mięśni w masażu
+tapotement|oklepywanie w masażu
+strike|uderzać
+stroke|głaskać
+knead|ugniatać
+squeeze|ściskać
+pinch|szczypać, chwytać fałd skóry
+resistive exercise|ćwiczenia z oporem
+lean|szczupły, pozbawiony tkanki tłuszczowej
+sculpting|rzeźbienie
+dumb-bell|hantla
+sit-up|skłon tułowia z pozycji leżącej do siedzącej
+push-up|pompka
+squat|przysiad
+crunch|skłon tułowia z leżenia bez unoszenia dolnej części pleców
+curl|skłon w leżeniu
+burpee|przysiad z wyrzutem nóg do tyłu
+pull-up|podciągnięcie się na drążku
+rowing machine|ergometr wioślarski
+leg lifts|unoszenie nóg
+starting position|pozycja wyjściowa
+kneel|klęknąć`,
+"Unit 5 · Kręgosłup":`vertebra (pl. vertebrae)|kręg (lm. kręgi)
+cervical|szyjny
+thoracic|piersiowy
+lumbar|lędźwiowy
+sacrum|kość krzyżowa
+sacral|krzyżowy
+coccyx|kość guziczna, ogonowa
+coccygeal|guziczny
+tail bone|kość ogonowa
+spinal canal|kanał kręgowy
+spinal cord|rdzeń kręgowy
+intervertebral disc|krążek międzykręgowy
+gelatinous|galaretowaty
+cushion|poduszeczka
+herniated disc|wypadnięcie krążka międzykręgowego
+protrude|wystawać
+compress|uciskać
+support|podpierać, podtrzymywać
+absorb shocks|amortyzować wstrząsy
+activities of daily living (ADLs)|codzienne czynności
+articulating process|wyrostek stawowy kręgu
+spinous process|wyrostek kolczysty
+transverse process|wyrostek poprzeczny kręgu
+lamina|blaszka
+body|trzon kręgu
+facet|powierzchnia stawowa na wyrostku stawowym kręgu
+hernia|przepuklina
+erect|wyprostowany
+level|na jednym poziomie
+sag|obwisać
+sunken|zapadnięty
+slouch|garbić się
+posture|postawa
+curve|wyginać; krzywizna
+curvature|krzywizna, zagięcie
+scoliosis|skolioza
+kyphosis|kifoza
+lordosis|lordoza`,
+"Unit 5 · Ból pleców":`sprain|uraz (kręgosłupa) z naciągnięciem więzadeł
+strain|nadwerężenie
+ruptured disc / herniated disc|choroba krążka międzykręgowego, „wypadnięcie dysku”
+spinal stenosis|zwężenie kanału kręgowego
+ankylosing spondylitis|zesztywniające zapalenie stawów kręgosłupa
+compression fracture / crush fracture|złamanie kompresyjne, ze zgniecenia
+onset|początek
+quality|jakość
+frequency|częstotliwość
+radiation|promieniowanie (bólu)
+aching pain|tępy ból, pobolewanie
+constant|stały
+intermittent|występujący z przerwami
+inactivity|brak aktywności
+muscle spasm|skurcz mięśnia
+pins and needles|mrowienie
+numbness|brak czucia, zdrętwienie
+overdo things|przesadzać (z aktywnością)
+nagging pain|dokuczliwy, uporczywy ból
+shooting pain|nagły, przeszywający ból
+sciatica|rwa kulszowa`,
+"Choroby szkieletu (notatki)":`scoliosis|skolioza
+osteopenia|osteopenia
+rickets|krzywica
+osteomalacia|osteomalacja (rozmiękanie kości)
+osteomyelitis|zapalenie szpiku kostnego
+bone cancer|nowotwór kości
+audible|słyszalny
+impair|uszkodzić, upośledzić (np. nerki)
+asymptomatic|bezobjawowy
+congenital|wrodzony
+common|powszechny
+incontinence|nietrzymanie moczu
+low impact aerobics|aerobik o niskim obciążeniu
+gentle strength training|łagodny trening siłowy`
+};
+const DECKS=Object.entries(RAW).map(([name,txt])=>({name,cards:txt.split('\n').map(l=>{const[en,pl]=l.split('|');return{en:en.trim(),pl:pl.trim(),deck:name}})}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sel=new Set(DECKS.map(d=>d.name)), plFirst=true, shuffle=true, mode='flash';
+let queue=[], i=0, flipped=false, known=0, wrongs=[], answered=false, total=0;
+
+const decksEl=$('decks');
+function renderDecks(){
+  const all=sel.size===DECKS.length;
+  decksEl.innerHTML=`<button class="chip" data-d="*" aria-pressed="${all}">Wszystkie (${DECKS.reduce((a,d)=>a+d.cards.length,0)})</button>`+
+   DECKS.map(d=>`<button class="chip" data-d="${esc(d.name)}" aria-pressed="${!all&&sel.has(d.name)}">${esc(d.name)} · ${d.cards.length}</button>`).join('');
+}
+decksEl.addEventListener('click',e=>{
+  const b=e.target.closest('[data-d]');if(!b)return;const n=b.dataset.d;
+  if(n==='*')sel=new Set(DECKS.map(d=>d.name));
+  else if(sel.size===DECKS.length)sel=new Set([n]);
+  else{sel.has(n)?sel.delete(n):sel.add(n);if(!sel.size)sel=new Set(DECKS.map(d=>d.name))}
+  renderDecks();start();
+});
+$('dir').onclick=()=>{plFirst=!plFirst;$('dir').textContent=plFirst?'Pytanie: po polsku → odpowiadasz po angielsku':'Pytanie: po angielsku → odpowiadasz po polsku';$('dir').setAttribute('aria-pressed',String(!plFirst));start()};
+$('shuf').onclick=()=>{shuffle=!shuffle;$('shuf').setAttribute('aria-pressed',String(shuffle));start()};
+$('tFlash').onclick=()=>setMode('flash');$('tWrite').onclick=()=>setMode('write');
+function setMode(m){mode=m;$('tFlash').setAttribute('aria-selected',String(m==='flash'));$('tWrite').setAttribute('aria-selected',String(m==='write'));start()}
+
+function mix(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(list){
+  const base=list||DECKS.filter(d=>sel.has(d.name)).flatMap(d=>d.cards);
+  queue=shuffle?mix(base):base.slice();i=0;flipped=false;known=0;wrongs=[];answered=false;total=queue.length;render();
+}
+const Q=c=>plFirst?c.pl:c.en, A=c=>plFirst?c.en:c.pl;
+
+function norm(s){return s.toLowerCase().normalize('NFC').replace(/[„”"'’.!?]/g,'').replace(/\s+/g,' ').trim()}
+function noDia(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l')}
+function alts(ans){
+  const out=new Set([ans]);
+  const add=s=>{s=s.replace(/^(pl|lm)\.\s*/,'').trim();if(s)out.add(s)};
+  const noPar=ans.replace(/\([^)]*\)/g,' ');
+  add(noPar);
+  (ans.match(/\(([^)]*)\)/g)||[]).forEach(p=>add(p.slice(1,-1)));
+  [...out].forEach(s=>s.split(/\s*[\/;,]\s*/).forEach(add));
+  noPar.split(/\s*[\/;,]\s*/).forEach(add);
+  return [...out].map(norm).filter(Boolean);
+}
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let x=1;x<=m;x++){const c=[x];for(let y=1;y<=n;y++)c[y]=Math.min(p[y]+1,c[y-1]+1,p[y-1]+(a[x-1]===b[y-1]?0:1));p=c}return p[n]}
+function check(input,ans){
+  const v=norm(input);if(!v)return 0;
+  const as=alts(ans);
+  if(as.some(a=>a===v||a===v.replace(/^(the|a|an|to) /,'')||a.replace(/^(the|a|an|to) /,'')===v))return 2;
+  if(as.some(a=>noDia(a)===noDia(v)))return 1;
+  if(as.some(a=>a.length>4&&lev(a,v)<=(a.length>9?2:1)))return 1;
+  return 0;
+}
+
+function meta(){
+  const done=total-queue.length+i;
+  $('count').textContent=total?`${Math.min(i+1,queue.length)} / ${queue.length}${mode==='flash'&&known?` · umiesz: ${known}`:''}`:'';
+  $('score').textContent=mode==='write'&&total?`Dobrze: ${known} · Błędy: ${wrongs.length}`:'';
+  $('prog').style.width=(total?(mode==='flash'?(known/total):((known+wrongs.length)/total))*100:0)+'%';
+}
+function render(){
+  const app=$('app');meta();
+  if(!queue.length||i>=queue.length){return finish()}
+  const c=queue[i];
+  if(mode==='flash'){
+    app.innerHTML=`<div class="stage"><div class="card${flipped?' flip':''}" id="card" tabindex="0" role="button" aria-label="Odwróć fiszkę">
+      <div class="face"><span class="lab">${plFirst?'Polski':'English'}</span><div class="term">${esc(Q(c))}</div><span class="hint">kliknij, aby odwrócić</span><span class="tag">${esc(c.deck)}</span></div>
+      <div class="face back"><span class="lab">${plFirst?'English':'Polski'}</span><div class="term">${esc(A(c))}</div><span class="tag">${esc(Q(c))}</span></div>
+    </div></div>
+    <div class="acts"><button class="btn nav" id="prev" aria-label="Poprzednia">←</button><button class="btn no" id="no">Jeszcze nie</button><button class="btn yes" id="yes">Umiem</button><button class="btn nav" id="next" aria-label="Następna">→</button></div>`;
+    $('card').onclick=flip;$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+    $('no').onclick=()=>mark(false);$('yes').onclick=()=>mark(true);
+  }else{
+    app.innerHTML=`<div class="wq"><span class="face lab" style="all:unset;position:absolute;top:14px;left:18px;font-size:13px;color:var(--mute)">Napisz ${plFirst?'po angielsku':'po polsku'}</span><div class="term">${esc(Q(c))}</div></div>
+    <form id="f" autocomplete="off"><input id="inp" placeholder="Twoja odpowiedź…" autocapitalize="off" spellcheck="false" aria-label="Odpowiedź"><button class="btn pri">Sprawdź</button></form>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="dunno">Nie wiem</button></div>
+    <div class="fb" id="fb" aria-live="polite"></div>`;
+    answered=false;const inp=$('inp');inp.focus();
+    $('f').onsubmit=e=>{e.preventDefault();if(answered){next();return}grade(inp.value)};
+    $('dunno').onclick=()=>{if(!answered)grade('')};
+  }
+}
+function flip(){flipped=!flipped;$('card').classList.toggle('flip',flipped)}
+function go(d){i=Math.max(0,Math.min(queue.length-1,i+d));flipped=false;render()}
+function mark(ok){
+  const c=queue[i];
+  if(ok){known++;queue.splice(i,1)}else{queue.splice(i,1);queue.push(c);if(!wrongs.includes(c))wrongs.push(c)}
+  if(i>=queue.length)i=0;flipped=false;render();
+}
+function grade(v){
+  const c=queue[i],r=check(v,A(c));answered=true;
+  const fb=$('fb');fb.className='fb show '+(r?'good':'wrong');
+  if(r){known++;fb.innerHTML=`<div class="ans">${r===2?'Dobrze!':'Prawie – liczę jako dobrze'}</div><div>Poprawnie: ${esc(A(c))}</div><div class="row"><button class="btn pri" id="nx">Dalej (Enter)</button></div>`}
+  else{wrongs.push(c);fb.innerHTML=`<div>${v?`Twoja odpowiedź: <s>${esc(v)}</s>`:'Nie wiesz – nic straconego.'}</div><div class="ans">Poprawnie: ${esc(A(c))}</div><div class="row"><button class="btn pri" id="nx">Dalej (Enter)</button>${v?'<button class="btn ghost" id="ov">Miałem/am rację</button>':''}</div>`;
+    const ov=$('ov');if(ov)ov.onclick=()=>{wrongs.pop();known++;next()};}
+  $('inp').readOnly=true;$('nx').onclick=next;$('nx').focus();meta();
+}
+function next(){i++;render()}
+function finish(){
+  const app=$('app');meta();
+  if(mode==='flash'){
+    app.innerHTML=`<div class="done"><b>Gotowe!</b>Przerobiłeś/aś wszystkie ${total} fiszek.${wrongs.length?` ${wrongs.length} sprawiło trudność.`:''}<div class="row"><button class="btn pri" id="again">Jeszcze raz</button>${wrongs.length?'<button class="btn" id="hard">Tylko trudne</button>':''}<button class="btn" id="tw">Przejdź do pisania</button></div></div>`;
+  }else{
+    const pct=total?Math.round(known/total*100):0;
+    app.innerHTML=`<div class="done"><b>${pct}%</b>${known} z ${total} dobrze.<div class="row"><button class="btn pri" id="again">Od nowa</button>${wrongs.length?`<button class="btn" id="hard">Powtórz błędne (${wrongs.length})</button>`:''}</div></div>`;
+  }
+  $('again').onclick=()=>start();
+  const h=$('hard');if(h){const w=wrongs.slice();h.onclick=()=>start(w)}
+  const tw=$('tw');if(tw)tw.onclick=()=>setMode('write');
+}
+document.addEventListener('keydown',e=>{
+  if(mode!=='flash'||e.target.tagName==='INPUT'||!$('card'))return;
+  if(e.key===' '){e.preventDefault();flip()}
+  else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);
+  else if(e.key==='1')mark(false);else if(e.key==='2')mark(true);
+});
+renderDecks();start();
+}
+</script>
+</body>
+</html>
