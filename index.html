@@ -2,88 +2,96 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6e6e">
 <title>Fizjo English – fiszki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, focused study tool, nothing to distract
-   IDEA: an index card on a clinic desk – one term at a time
-   PICTURE: the big card / the answer field itself
-   COLOUR+TYPE: white, deep teal ink, coral accent; Lexend (readable for learning)
-   LAYOUT: controls on top, one large card centred, actions below */
-:root{color-scheme:light dark;--bg:light-dark(#f3f7f7,#0e1a1c);--card:light-dark(#ffffff,#16292c);--ink:light-dark(#0f2a2e,#e6f1f1);--mute:light-dark(#5b7276,#93abae);--line:light-dark(#d5e2e3,#284347);--teal:light-dark(#0f6e6e,#4cc3bd);--coral:light-dark(#e0563b,#ff8a6e);--ok:light-dark(#1a7f4b,#5fd49a);--bad:light-dark(#c0392b,#ff7b6b)}
+/* VOICE: calm study tool, one thing at a time
+   IDEA: a single index card in your hand
+   PICTURE: the card itself, as big as the screen allows
+   COLOUR+TYPE: white/teal, coral only for "nie umiem"; Lexend
+   LAYOUT: thin top bar (mode + deck), card in the middle, big thumb buttons at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#eef4f4,#0c1719);--card:light-dark(#fff,#16282b);--ink:light-dark(#10292d,#e7f2f2);--mute:light-dark(#62797c,#8fa8ab);--line:light-dark(#d6e3e4,#27403f);--teal:light-dark(#0f6e6e,#4cc3bd);--on:light-dark(#fff,#08201f);--ok:light-dark(#178048,#5fd49a);--bad:light-dark(#d1452b,#ff8a6e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit;color:inherit}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.chip,.tab,.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
-.chip{border-radius:999px;font-size:14px}
-.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px;margin:14px 0}
-.tab{border:0;font-weight:500}
-.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
-.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.btn.pri{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:500}
-.btn.ghost{background:transparent}
-.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin:8px 2px}
-.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
-.bar i{display:block;height:100%;background:var(--coral);width:0;transition:width .25s}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 14px)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-height:42px;border-radius:10px;font-weight:500;color:var(--mute)}
+.seg button[aria-selected=true]{background:var(--teal);color:var(--on)}
+.opts{display:flex;gap:8px;margin-top:10px}
+.sel{flex:1;position:relative}
+.sel select{width:100%;appearance:none;-webkit-appearance:none;min-height:44px;padding:0 36px 0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.sel::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.pill{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500;white-space:nowrap}
+.status{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 6px;font-size:14px;color:var(--mute)}
+.bar{height:5px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:5px;transition:width .25s}
 </style>
-<div class="wrap">
-<h1>Angielski w fizjoterapii</h1>
-<p class="sub">Słówka z Twoich notatek: Unit 1–5 + choroby szkieletu. Fiszki i pisanie, bez logowania.</p>
-
-<div class="row" id="decks" aria-label="Działy"></div>
-<div class="row">
-  <button class="chip" id="dir" aria-pressed="false">Pytanie: po polsku → odpowiadasz po angielsku</button>
-  <button class="chip" id="shuf" aria-pressed="true">Losowa kolejność</button>
-</div>
-<div class="tabs" role="tablist">
-  <button class="tab" role="tab" id="tFlash" aria-selected="true">Fiszki</button>
-  <button class="tab" role="tab" id="tWrite" aria-selected="false">Pisanie</button>
-</div>
-<div class="meta"><span id="count"></span><span id="score"></span></div>
-<div class="bar"><i id="prog"></i></div>
+<div class="app">
+  <div class="seg" role="tablist">
+    <button role="tab" id="tFlash" aria-selected="true">Fiszki</button>
+    <button role="tab" id="tWrite" aria-selected="false">Pisanie</button>
+  </div>
+  <div class="opts">
+    <label class="sel"><select id="deck" aria-label="Dział"></select></label>
+    <button class="pill" id="dir" aria-label="Zmień kierunek">PL → EN</button>
+  </div>
+  <div class="status"><span id="count"></span><span id="score"></span></div>
+  <div class="bar"><i id="prog"></i></div>
 
 <style>
-.stage{perspective:1400px}
-.card{position:relative;height:clamp(240px,42vh,340px);cursor:pointer;transform-style:preserve-3d;transition:transform .45s;border-radius:22px}
+#main{flex:1;display:flex;flex-direction:column;margin-top:14px}
+.stage{flex:1;display:flex;perspective:1400px;min-height:260px}
+.card{flex:1;position:relative;transform-style:preserve-3d;transition:transform .4s;border-radius:24px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .card.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1.5px solid var(--line);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
-.face.back{transform:rotateY(180deg);border-color:var(--teal)}
-.face .lab{position:absolute;top:14px;left:18px;font-size:13px;color:var(--mute)}
-.face .tag{position:absolute;bottom:14px;right:18px;font-size:13px;color:var(--mute)}
-.term{font-size:clamp(22px,4.6vw,34px);font-weight:500;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
-.hint{position:absolute;bottom:14px;left:18px;font-size:13px;color:var(--mute)}
-.acts{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;margin-top:14px}
-.acts .no{border-color:var(--bad);color:var(--bad)}.acts .yes{border-color:var(--ok);color:var(--ok)}
-.done{text-align:center;padding:36px 20px;background:var(--card);border:1.5px solid var(--line);border-radius:22px}
-.done b{font-size:44px;display:block;color:var(--teal)}
-.done .row{justify-content:center;margin-top:16px}
-.wq{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:26px 22px;min-height:180px;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative}
-form{display:flex;gap:8px;margin-top:14px}
-form input{flex:1;min-height:52px;font-size:18px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
-.fb{margin-top:12px;padding:14px 16px;border-radius:14px;display:none}
-.fb.show{display:block}
-.fb.good{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1.5px solid var(--ok)}
-.fb.wrong{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1.5px solid var(--bad)}
-.fb .ans{font-weight:700;font-size:18px}
-.fb .row{margin:10px 0 0}
-.keys{color:var(--mute);font-size:13px;margin-top:14px;text-align:center}
-@media(max-width:600px){.acts{grid-template-columns:1fr 1fr}.acts .nav{display:none}}
+.card.out-l{transition:transform .2s,opacity .2s;transform:translateX(-40px);opacity:0}
+.card.out-r{transition:transform .2s,opacity .2s;transform:translateX(40px);opacity:0}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px 22px;text-align:center;box-shadow:0 14px 34px -22px rgba(0,0,0,.45)}
+.face.back{transform:rotateY(180deg)}
+.lang{position:absolute;top:16px;left:0;right:0;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--mute)}
+.back .lang{color:var(--teal)}
+.term{font-size:clamp(24px,7vw,34px);font-weight:500;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.small{font-size:15px;color:var(--mute);margin-top:12px;text-wrap:balance}
+.tip{position:absolute;bottom:16px;left:0;right:0;font-size:13px;color:var(--mute)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.big{min-height:58px;border-radius:16px;border:0;font-size:17px;font-weight:600}
+.big.no{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}
+.big.yes{background:color-mix(in srgb,var(--ok) 16%,var(--card));color:var(--ok)}
+.big.pri{background:var(--teal);color:var(--on)}
+.big.sec{background:var(--card);border:1px solid var(--line)}
+.undo{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font-size:14px;min-height:36px;padding:0 12px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:40px 20px 28px;text-align:center;position:relative}
+.inp{width:100%;margin-top:14px;min-height:56px;font-size:18px;padding:0 16px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.inp:focus{border-color:var(--teal);outline:none}
+.inp.good{border-color:var(--ok)}.inp.wrong{border-color:var(--bad)}
+.fb{margin-top:12px;padding:14px 16px;border-radius:16px;font-size:15px}
+.fb b{display:block;font-size:18px;margin-bottom:2px}
+.fb.good{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ok)}
+.fb.wrong{background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.fb.wrong b{color:var(--bad)}
+.fb .ans{color:var(--ink);font-weight:600;font-size:18px}
+.fb s{color:var(--mute)}
+.wacts{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:12px}
+.done{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 20px}
+.done .n{font-size:56px;font-weight:600;color:var(--teal);line-height:1}
+.done p{color:var(--mute);margin:10px 0 22px}
+.done .big{width:100%;margin-top:10px}
+@media (hover:hover){.tip{display:none}}
+@media (min-width:700px){.app{padding-top:32px}.stage{min-height:360px;flex:0 0 360px}}
 </style>
-<div id="app"></div>
-<p class="keys">Skróty: spacja – odwróć, ← → – poprzednia/następna, 1 – nie umiem, 2 – umiem, Enter – sprawdź / dalej</p>
+<div id="main"></div>
 </div>
 
 <script>
@@ -533,33 +541,22 @@ low impact aerobics|aerobik o niskim obciążeniu
 gentle strength training|łagodny trening siłowy`
 };
 const DECKS=Object.entries(RAW).map(([name,txt])=>({name,cards:txt.split('\n').map(l=>{const[en,pl]=l.split('|');return{en:en.trim(),pl:pl.trim(),deck:name}})}));
+const ALL=DECKS.flatMap(d=>d.cards);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sel=new Set(DECKS.map(d=>d.name)), plFirst=true, shuffle=true, mode='flash';
-let queue=[], i=0, flipped=false, known=0, wrongs=[], answered=false, total=0;
+let deck='*',plFirst=true,mode='flash';
+let queue=[],flipped=false,known=0,wrongs=[],answered=false,total=0,hist=[];
 
-const decksEl=$('decks');
-function renderDecks(){
-  const all=sel.size===DECKS.length;
-  decksEl.innerHTML=`<button class="chip" data-d="*" aria-pressed="${all}">Wszystkie (${DECKS.reduce((a,d)=>a+d.cards.length,0)})</button>`+
-   DECKS.map(d=>`<button class="chip" data-d="${esc(d.name)}" aria-pressed="${!all&&sel.has(d.name)}">${esc(d.name)} · ${d.cards.length}</button>`).join('');
-}
-decksEl.addEventListener('click',e=>{
-  const b=e.target.closest('[data-d]');if(!b)return;const n=b.dataset.d;
-  if(n==='*')sel=new Set(DECKS.map(d=>d.name));
-  else if(sel.size===DECKS.length)sel=new Set([n]);
-  else{sel.has(n)?sel.delete(n):sel.add(n);if(!sel.size)sel=new Set(DECKS.map(d=>d.name))}
-  renderDecks();start();
-});
-$('dir').onclick=()=>{plFirst=!plFirst;$('dir').textContent=plFirst?'Pytanie: po polsku → odpowiadasz po angielsku':'Pytanie: po angielsku → odpowiadasz po polsku';$('dir').setAttribute('aria-pressed',String(!plFirst));start()};
-$('shuf').onclick=()=>{shuffle=!shuffle;$('shuf').setAttribute('aria-pressed',String(shuffle));start()};
+$('deck').innerHTML=`<option value="*">Wszystkie działy (${ALL.length})</option>`+DECKS.map((d,k)=>`<option value="${k}">${esc(d.name)} (${d.cards.length})</option>`).join('');
+$('deck').onchange=e=>{deck=e.target.value;start()};
+$('dir').onclick=()=>{plFirst=!plFirst;$('dir').textContent=plFirst?'PL → EN':'EN → PL';start()};
 $('tFlash').onclick=()=>setMode('flash');$('tWrite').onclick=()=>setMode('write');
 function setMode(m){mode=m;$('tFlash').setAttribute('aria-selected',String(m==='flash'));$('tWrite').setAttribute('aria-selected',String(m==='write'));start()}
 
 function mix(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function start(list){
-  const base=list||DECKS.filter(d=>sel.has(d.name)).flatMap(d=>d.cards);
-  queue=shuffle?mix(base):base.slice();i=0;flipped=false;known=0;wrongs=[];answered=false;total=queue.length;render();
+  const base=list||(deck==='*'?ALL:DECKS[+deck].cards);
+  queue=mix(base);flipped=false;known=0;wrongs=[];answered=false;total=queue.length;hist=[];render();
 }
 const Q=c=>plFirst?c.pl:c.en, A=c=>plFirst?c.en:c.pl;
 
@@ -585,69 +582,90 @@ function check(input,ans){
   return 0;
 }
 
-function meta(){
-  const done=total-queue.length+i;
-  $('count').textContent=total?`${Math.min(i+1,queue.length)} / ${queue.length}${mode==='flash'&&known?` · umiesz: ${known}`:''}`:'';
-  $('score').textContent=mode==='write'&&total?`Dobrze: ${known} · Błędy: ${wrongs.length}`:'';
-  $('prog').style.width=(total?(mode==='flash'?(known/total):((known+wrongs.length)/total))*100:0)+'%';
+function status(){
+  if(mode==='flash'){$('count').textContent=queue.length?`Zostało: ${queue.length}`:'';$('score').textContent=total?`Umiesz: ${known} / ${total}`:''}
+  else{const d=known+wrongs.length;$('count').textContent=queue.length?`${total-queue.length+1} / ${total}`:'';$('score').textContent=d?`✓ ${known}   ✗ ${wrongs.length}`:''}
+  const pr=mode==='flash'?known/total:(known+wrongs.length)/total;
+  $('prog').style.width=(total?pr*100:0)+'%';
 }
 function render(){
-  const app=$('app');meta();
-  if(!queue.length||i>=queue.length){return finish()}
-  const c=queue[i];
+  status();const m=$('main');
+  if(!queue.length)return finish();
+  const c=queue[0];
   if(mode==='flash'){
-    app.innerHTML=`<div class="stage"><div class="card${flipped?' flip':''}" id="card" tabindex="0" role="button" aria-label="Odwróć fiszkę">
-      <div class="face"><span class="lab">${plFirst?'Polski':'English'}</span><div class="term">${esc(Q(c))}</div><span class="hint">kliknij, aby odwrócić</span><span class="tag">${esc(c.deck)}</span></div>
-      <div class="face back"><span class="lab">${plFirst?'English':'Polski'}</span><div class="term">${esc(A(c))}</div><span class="tag">${esc(Q(c))}</span></div>
+    m.innerHTML=`<div class="stage"><div class="card${flipped?' flip':''}" id="card" tabindex="0" role="button" aria-label="Odwróć fiszkę">
+      <div class="face"><span class="lang">${plFirst?'POLSKI':'ENGLISH'}</span><div class="term">${esc(Q(c))}</div><span class="tip">Dotknij, żeby odwrócić · przesuń w bok, żeby ocenić</span></div>
+      <div class="face back"><span class="lang">${plFirst?'ENGLISH':'POLSKI'}</span><div class="term">${esc(A(c))}</div><div class="small">${esc(Q(c))}</div></div>
     </div></div>
-    <div class="acts"><button class="btn nav" id="prev" aria-label="Poprzednia">←</button><button class="btn no" id="no">Jeszcze nie</button><button class="btn yes" id="yes">Umiem</button><button class="btn nav" id="next" aria-label="Następna">→</button></div>`;
-    $('card').onclick=flip;$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+    <div class="acts"><button class="big no" id="no">Nie umiem</button><button class="big yes" id="yes">Umiem</button></div>
+    ${hist.length?'<button class="undo" id="undo">↶ Cofnij</button>':''}`;
+    const card=$('card');card.onclick=flip;
     $('no').onclick=()=>mark(false);$('yes').onclick=()=>mark(true);
+    if($('undo'))$('undo').onclick=undo;
+    let x0=null;
+    card.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+    card.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70){e.preventDefault();mark(dx>0)}});
   }else{
-    app.innerHTML=`<div class="wq"><span class="face lab" style="all:unset;position:absolute;top:14px;left:18px;font-size:13px;color:var(--mute)">Napisz ${plFirst?'po angielsku':'po polsku'}</span><div class="term">${esc(Q(c))}</div></div>
-    <form id="f" autocomplete="off"><input id="inp" placeholder="Twoja odpowiedź…" autocapitalize="off" spellcheck="false" aria-label="Odpowiedź"><button class="btn pri">Sprawdź</button></form>
-    <div class="row" style="margin-top:8px"><button class="btn ghost" id="dunno">Nie wiem</button></div>
-    <div class="fb" id="fb" aria-live="polite"></div>`;
-    answered=false;const inp=$('inp');inp.focus();
-    $('f').onsubmit=e=>{e.preventDefault();if(answered){next();return}grade(inp.value)};
+    m.innerHTML=`<div class="q"><span class="lang">Napisz ${plFirst?'po angielsku':'po polsku'}</span><div class="term">${esc(Q(c))}</div></div>
+    <form id="f" autocomplete="off"><input class="inp" id="inp" enterkeyhint="go" placeholder="Wpisz odpowiedź" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Odpowiedź">
+    <div id="fb"></div>
+    <div class="wacts" id="wa"><button type="button" class="big sec" id="dunno">Nie wiem</button><button class="big pri">Sprawdź</button></div></form>`;
+    answered=false;const inp=$('inp');
+    if(matchMedia('(hover:hover)').matches)inp.focus();
+    $('f').onsubmit=e=>{e.preventDefault();if(answered)return next();if(!inp.value.trim())return inp.focus();grade(inp.value)};
     $('dunno').onclick=()=>{if(!answered)grade('')};
   }
 }
 function flip(){flipped=!flipped;$('card').classList.toggle('flip',flipped)}
-function go(d){i=Math.max(0,Math.min(queue.length-1,i+d));flipped=false;render()}
 function mark(ok){
-  const c=queue[i];
-  if(ok){known++;queue.splice(i,1)}else{queue.splice(i,1);queue.push(c);if(!wrongs.includes(c))wrongs.push(c)}
-  if(i>=queue.length)i=0;flipped=false;render();
+  const c=queue.shift();hist.push({c,ok});
+  if(ok)known++;else{queue.splice(Math.min(queue.length,5+Math.floor(Math.random()*4)),0,c);if(!wrongs.includes(c))wrongs.push(c)}
+  const card=$('card');flipped=false;
+  if(card&&!matchMedia('(prefers-reduced-motion:reduce)').matches){card.classList.add(ok?'out-r':'out-l');setTimeout(render,180)}else render();
+}
+function undo(){
+  const h=hist.pop();if(!h)return;
+  if(h.ok)known--;else{const k=queue.lastIndexOf(h.c);if(k>-1)queue.splice(k,1)}
+  queue.unshift(h.c);flipped=false;render();
 }
 function grade(v){
-  const c=queue[i],r=check(v,A(c));answered=true;
-  const fb=$('fb');fb.className='fb show '+(r?'good':'wrong');
-  if(r){known++;fb.innerHTML=`<div class="ans">${r===2?'Dobrze!':'Prawie – liczę jako dobrze'}</div><div>Poprawnie: ${esc(A(c))}</div><div class="row"><button class="btn pri" id="nx">Dalej (Enter)</button></div>`}
-  else{wrongs.push(c);fb.innerHTML=`<div>${v?`Twoja odpowiedź: <s>${esc(v)}</s>`:'Nie wiesz – nic straconego.'}</div><div class="ans">Poprawnie: ${esc(A(c))}</div><div class="row"><button class="btn pri" id="nx">Dalej (Enter)</button>${v?'<button class="btn ghost" id="ov">Miałem/am rację</button>':''}</div>`;
-    const ov=$('ov');if(ov)ov.onclick=()=>{wrongs.pop();known++;next()};}
-  $('inp').readOnly=true;$('nx').onclick=next;$('nx').focus();meta();
+  const c=queue[0],r=check(v,A(c));answered=true;
+  const inp=$('inp');inp.readOnly=true;inp.classList.add(r?'good':'wrong');
+  let h;
+  if(r){known++;h=`<div class="fb good"><b>${r===2?'Dobrze!':'Prawie dobrze'}</b>${r===1?`Poprawnie: <span class="ans">${esc(A(c))}</span>`:esc(A(c))}</div>`}
+  else{wrongs.push(c);h=`<div class="fb wrong"><b>${v?'Źle':'Odpowiedź'}</b>${v?`<s>${esc(v)}</s><br>`:''}<span class="ans">${esc(A(c))}</span></div>`}
+  $('fb').innerHTML=h;
+  $('wa').innerHTML=(!r&&v?'<button type="button" class="big sec" id="ov">Miałem/am rację</button>':'<span></span>')+'<button class="big pri" id="nx">Dalej</button>';
+  $('wa').style.gridTemplateColumns=(!r&&v)?'1fr 1fr':'1fr 2fr';
+  const ov=$('ov');if(ov)ov.onclick=()=>{wrongs.pop();known++;next()};
+  $('nx').focus({preventScroll:true});status();
 }
-function next(){i++;render()}
+function next(){queue.shift();render()}
 function finish(){
-  const app=$('app');meta();
+  const m=$('main');
+  const w=wrongs.slice();
   if(mode==='flash'){
-    app.innerHTML=`<div class="done"><b>Gotowe!</b>Przerobiłeś/aś wszystkie ${total} fiszek.${wrongs.length?` ${wrongs.length} sprawiło trudność.`:''}<div class="row"><button class="btn pri" id="again">Jeszcze raz</button>${wrongs.length?'<button class="btn" id="hard">Tylko trudne</button>':''}<button class="btn" id="tw">Przejdź do pisania</button></div></div>`;
+    m.innerHTML=`<div class="done"><div class="n">${total}</div><p>${total===1?'fiszka':'fiszek'} przerobione${w.length?`, ${w.length} sprawiło trudność`:' – wszystko umiesz'}</p>
+    ${w.length?`<button class="big pri" id="hard">Powtórz trudne (${w.length})</button>`:''}
+    <button class="big ${w.length?'sec':'pri'}" id="again">Jeszcze raz wszystko</button>
+    <button class="big sec" id="tw">Sprawdź się w pisaniu</button></div>`;
   }else{
     const pct=total?Math.round(known/total*100):0;
-    app.innerHTML=`<div class="done"><b>${pct}%</b>${known} z ${total} dobrze.<div class="row"><button class="btn pri" id="again">Od nowa</button>${wrongs.length?`<button class="btn" id="hard">Powtórz błędne (${wrongs.length})</button>`:''}</div></div>`;
+    m.innerHTML=`<div class="done"><div class="n">${pct}%</div><p>${known} z ${total} dobrze</p>
+    ${w.length?`<button class="big pri" id="hard">Popraw błędy (${w.length})</button>`:''}
+    <button class="big ${w.length?'sec':'pri'}" id="again">Od nowa</button></div>`;
   }
   $('again').onclick=()=>start();
-  const h=$('hard');if(h){const w=wrongs.slice();h.onclick=()=>start(w)}
-  const tw=$('tw');if(tw)tw.onclick=()=>setMode('write');
+  if($('hard'))$('hard').onclick=()=>start(w);
+  if($('tw'))$('tw').onclick=()=>setMode('write');
 }
 document.addEventListener('keydown',e=>{
-  if(mode!=='flash'||e.target.tagName==='INPUT'||!$('card'))return;
+  if(mode!=='flash'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||!$('card'))return;
   if(e.key===' '){e.preventDefault();flip()}
-  else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);
-  else if(e.key==='1')mark(false);else if(e.key==='2')mark(true);
+  else if(e.key==='ArrowRight'||e.key==='2')mark(true);
+  else if(e.key==='ArrowLeft'||e.key==='1')mark(false);
 });
-renderDecks();start();
+start();
 }
 </script>
 </body>
